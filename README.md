@@ -4,12 +4,19 @@ A full-stack Web3 decentralized application (dApp) built around a **Formula 1 Pi
 
 ---
 
+## 🎬 Live Demo & Video Walkthrough
+
+* **🌐 Live Playable dApp (GitHub Pages):** https://msafidm.github.io/apex-grand-prix-dapp/
+* **🎥 6 Minute Video Walkthrough:** https://drive.google.com/file/d/10Ik9JpTLgKrCNsMOMTp_t7FQTFv_LX_y/view?usp=sharing
+
+---
+
 ## 👥 Group Members
 
 | Name | Roll Number | Role & Contributions |
 | :--- | :--- | :--- |
 | **Safiullah Shakeel** | `24I-5517` | Smart Contract Architecture (`ApexToken.sol`, `ApexGrandPrix.sol`), Sepolia Deployment & Testing |
-| **Sarmad Abdullah** | `24I-5658` | Frontend UI/UX, Circuit Animation Engine, `ethers.js` Web3 Integration & Documentation |
+| **Sarmad Abdullah** | `24I-5658` | Frontend UI/UX, 3D Monza Stadium Engine (Three.js), `ethers.js` Web3 Integration & Documentation |
 
 * **Course:** MG3012 — Blockchain Technology for Business (BSFT 5th Semester, Fall 2026)
 * **Instructor:** Dr. Usama Arshad
@@ -29,7 +36,7 @@ A full-stack Web3 decentralized application (dApp) built around a **Formula 1 Pi
 
 ### 1. `ApexToken.sol` (Custom ERC-20 Utility Currency — `APEX`)
 * Built on OpenZeppelin's standard `ERC20` implementation with 18 decimals.
-* **Self-Service Fan Faucet (`claimFaucet`):** Allows any connected player or evaluator to mint `500 APEX` directly to their wallet (with a 1-minute anti-spam cooldown) so anyone can test the dApp immediately.
+* **Self-Service Fan Faucet (`claimFaucet`):** Allows any connected player or evaluator to mint `500 APEX` directly to their wallet (paired with frontend starter-grant guardrails) so anyone can test the dApp immediately.
 * **Peer-to-Peer Transfers (`transfer`):** Supports direct `APEX` transfers between wallets from the dApp interface or MetaMask.
 
 ### 2. `ApexGrandPrix.sol` (8 On-Chain Functions)
@@ -38,7 +45,7 @@ A full-stack Web3 decentralized application (dApp) built around a **Formula 1 Pi
    * **Scuderia Ferrari (`1`):** `30%` win chance → **`3x`** base payout
    * **McLaren F1 Team (`2`):** `20%` win chance → **`4x`** base payout
    * **Mercedes-AMG (`3`):** `10%` win chance → **`8x`** base payout
-2. **`buyVipPass()`** — Burns/locks `250 APEX` to grant permanent **VIP Paddock Member** status (`+1x` multiplier boost on every winning race: `3x / 4x / 5x / 9x`).
+2. **`buyVipPass()`** — Locks `250 APEX` to grant permanent **VIP Paddock Member** status (`+1x` multiplier boost on every winning race: `3x / 4x / 5x / 9x`).
 3. **`claimDailyStreakBonus()`** — Rewards loyal drivers with a `150 APEX` pit-crew bonus once they complete at least `3` on-chain races.
 4. **`setBetLimits(uint256 _minBet, uint256 _maxBet)`** — `onlyOwner` governance control to adjust minimum (`10 APEX`) and maximum (`1,000 APEX`) wager limits.
 5. **`getTeamOdds()`** — View function returning constructor win probabilities and base multipliers.
@@ -52,7 +59,7 @@ A full-stack Web3 decentralized application (dApp) built around a **Formula 1 Pi
 
 * **Smart Contracts:** Solidity `^0.8.20`, OpenZeppelin Contracts (`ERC20.sol`, `IERC20.sol`)
 * **Development & Deployment:** Remix IDE (`cancun` EVM), Ethereum Sepolia Testnet, Sepolia Etherscan
-* **Frontend:** Semantic HTML5, Custom Pit-Wall CSS3 (responsive grid & SVG F1 telemetry), Vanilla JavaScript (ES6+)
+* **Frontend & 3D Graphics:** Semantic HTML5, Custom Pit-Wall CSS3, Vanilla JavaScript (ES6+), **Three.js** (3D Monza Grandstand Stadium, animated F1 cars, cheering crowd, painted grass sponsors, inflatable air dancers & sky banner), and **Web Audio API** (synthesized FIA start lights, V6 engine telemetry & victory fanfare)
 * **Web3 Integration:** `ethers.js v5.7.2`, MetaMask Browser Extension
 * **Hosting:** Local `http-server` & GitHub Pages
 
@@ -63,20 +70,20 @@ A full-stack Web3 decentralized application (dApp) built around a **Formula 1 Pi
 ```text
 MG3012_FinalProject_24I-5517_24I-5658/
 ├── index.html                                # GitHub Pages root redirect to frontend/
-├── README.md                                 # Project documentation & execution proof
+├── README.md                                 # Project documentation, demo video & execution proof
 ├── contracts/
 │   ├── ApexToken.sol                         # Custom ERC-20 token & fan faucet contract
 │   └── ApexGrandPrix.sol                     # 8-function F1 simulation, VIP & loyalty contract
 ├── frontend/
-│   ├── index.html                            # Pit-wall dashboard & 4-lane SVG F1 circuit
+│   ├── index.html                            # Pit-wall dashboard & 3D Monza Stadium viewport
 │   ├── style.css                             # High-contrast motorsport theme & responsive layout
-│   └── script.js                             # ethers.js integration, auto-reconnect & race animations
+│   └── script.js                             # ethers.js integration, 3D stadium engine & audio
 └── screenshots/
     ├── 1_deployed_contracts.png              # Remix IDE & Sepolia deployment confirmation
     ├── 2_wallet_connected.png                # MetaMask Sepolia connection & 50,000 APEX prize pool
     ├── 3_faucet_claim.jpg                    # 500 APEX fan faucet mint & balance update
     ├── 4_token_transfer.png                  # Peer-to-peer ERC-20 APEX token transfer
-    ├── 5_grand_prix_race_standard_a.png      # On-chain Grand Prix simulation & finish banner
+    ├── 5_grand_prix_race_standard_a.png      # On-chain 3D Grand Prix simulation & finish banner
     ├── 5_grand_prix_race_standard_b.png      # Etherscan block receipt & Live Grand Prix Race Log
     └── 6_vip_pass_and_streak_bonus.png       # VIP Paddock Pass (3x/4x/5x/9x) & 3-Race Loyalty Bonus
 ```
@@ -106,14 +113,14 @@ MG3012_FinalProject_24I-5517_24I-5658/
 ## 📸 Execution & Testing Screenshots
 
 ### 1. Smart Contract Deployment in Remix IDE (Sepolia Testnet)
-Both `ApexToken` (`0xe03aa245...`) and `ApexGrandPrix` (`0x683466E6...`) deployed on Sepolia from Account 4, with `50,000 APEX` transferred into the Grand Prix prize pool.
+Both `ApexToken` (`0xe03aa245...`) and `ApexGrandPrix` (`0x683466E6...`) deployed on Sepolia, with `50,000 APEX` transferred into the Grand Prix prize pool.
 
 ![Deployed Contracts in Remix](screenshots/1_deployed_contracts.png)
 
 ---
 
-### 2. Wallet Connection & Live Circuit Telemetry
-MetaMask connected to Sepolia Testnet showing live `APEX` balance, `50,000 APEX` prize pool readout, and the 4 Formula 1 cars lined up at the starting grid.
+### 2. Wallet Connection & 3D Monza Starting Grid
+MetaMask connected to Sepolia Testnet showing live `APEX` balance, `50,000 APEX` prize pool readout, and the 4 Formula 1 cars lined up at the Monza stadium starting grid.
 
 ![Wallet Connected and Starting Grid](screenshots/2_wallet_connected.png)
 
@@ -122,7 +129,7 @@ MetaMask connected to Sepolia Testnet showing live `APEX` balance, `50,000 APEX`
 ### 3. Fan Faucet Mint (`claimFaucet`)
 Minting `500 APEX` directly to the player's wallet via the on-chain faucet button (`0.00 APEX` → `500.00 APEX`).
 
-![Faucet Claim 500 APEX](screenshots/3_faucet_claim.png)
+![Faucet Claim 500 APEX](screenshots/3_faucet_claim.jpg)
 
 ---
 
@@ -135,7 +142,7 @@ Transferring `150 APEX` directly from the dApp's **Send APEX Tokens** panel to a
 
 ### 5. On-Chain Grand Prix Race Simulation & Immutable Race Log
 #### Part A: Race Finish & Payout Banner
-Animated 4-lane circuit simulation resolving on-chain with instant payout calculation and block confirmation.
+Animated 3D Monza circuit simulation resolving on-chain with instant payout calculation and block confirmation.
 
 ![Grand Prix Race Simulation Finish](screenshots/5_grand_prix_race_standard_a.png)
 
