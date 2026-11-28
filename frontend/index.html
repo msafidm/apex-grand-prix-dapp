@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APEX Grand Prix — 3D Stadium F1 Racing & Prediction dApp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <!-- FULL-WIDTH COMMAND TOPBAR -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <div class="brand-flag">
+        <span>🏁</span>
+      </div>
+      <div>
+        <h1>APEX <span class="accent-red">GRAND PRIX</span></h1>
+        <p class="subtitle">MG3012 Decentralized Motorsport Arena · Sepolia Testnet</p>
+      </div>
+    </div>
+
+    <div class="nav-wallet">
+      <div class="wallet-pill" id="networkBadge">
+        <span class="dot offline" id="netDot"></span>
+        <span id="networkText">Not Connected</span>
+      </div>
+
+      <div class="balance-pill" title="Your APEX ERC-20 Token Balance">
+        <span class="token-tag">APEX</span>
+        <strong id="apexBalance">0.00</strong>
+      </div>
+
+      <button id="faucetBtn" class="btn btn-faucet" onclick="claimFaucet()" title="Claim 500 APEX starter grant (24h cooldown / low-balance protection)">
+        🚰 Claim 500 APEX
+      </button>
+
+      <button id="connectBtn" class="btn btn-primary" onclick="connectWallet()">
+        🦊 Connect MetaMask
+      </button>
+    </div>
+  </header>
+
+  <!-- STATUS / TOAST BANNER -->
+  <div id="statusBanner" class="status-banner hidden"></div>
+
+  <!-- FULL-BLEED WIDESCREEN COMMAND CENTER -->
+  <main class="widescreen-shell">
+    <!-- TOP SPLIT: LARGE 3D STADIUM ARENA (LEFT) + PIT-WALL CONTROLS SIDEBAR (RIGHT) -->
+    <div class="arena-split">
+      <!-- LEFT: MASSIVE 3D STADIUM CIRCUIT VIEWPORT -->
+      <section class="card arena-card">
+        <div class="arena-topbar">
+          <div>
+            <span class="eyebrow">3D WEBGL BROADCAST · AUTODROMO NAZIONALE MONZA STADIUM</span>
+            <h2>🏎️ Italian Grand Prix — Monza Grandstand Arena (2 Laps)</h2>
+          </div>
+
+          <div class="arena-controls">
+            <button type="button" id="camToggleBtn" class="btn btn-small" onclick="toggleCameraMode()">
+              🎥 Cam: Close Chase
+            </button>
+            <div class="pool-pill">
+              <span>Pool: <strong id="prizePoolDisplay">-- APEX</strong></span>
+              <span class="sep">|</span>
+              <span>Races: <strong id="totalRaces">0</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TELEMETRY BAR -->
+        <div class="circuit-hud">
+          <div class="hud-lights-group">
+            <span class="hud-label">FIA LIGHTS</span>
+            <div class="start-lights" id="startLights">
+              <span class="light"></span>
+              <span class="light"></span>
+              <span class="light"></span>
+              <span class="light"></span>
+              <span class="light"></span>
+            </div>
+          </div>
+
+          <div class="hud-lap-box">
+            <span class="hud-label">STATUS</span>
+            <strong id="lapDisplay">STARTING GRID · 2 LAPS</strong>
+          </div>
+
+          <div class="hud-tower" id="liveStandings">
+            <span class="tower-pill rb"><i class="team-dot rb"></i> P1 RBR</span>
+            <span class="tower-pill fer"><i class="team-dot fer"></i> P2 FER</span>
+            <span class="tower-pill mcl"><i class="team-dot mcl"></i> P3 MCL</span>
+            <span class="tower-pill mer"><i class="team-dot mer"></i> P4 MER</span>
+          </div>
+        </div>
+
+        <!-- 3D WEBGL STADIUM CANVAS -->
+        <div class="circuit-stage-3d" id="monza3dContainer">
+          <div class="sector-badge-overlay" id="sectorOverlay">MONZA GRANDSTAND STADIUM · STARTING GRID</div>
+        </div>
+
+        <!-- LIVE RACE COMMENTARY / OUTCOME -->
+        <div id="raceOutcomeBanner" class="outcome-banner">
+          Select a constructor on the right panel, set your APEX wager, and click <strong>START GRAND PRIX</strong>!
+        </div>
+      </section>
+
+      <!-- RIGHT SIDEBAR: CONSTRUCTOR ODDS, WAGER & DRIVER TELEMETRY -->
+      <aside class="side-command-panel">
+        <!-- PANEL 1: CONSTRUCTOR SELECTION & WAGER -->
+        <section class="card compact-card">
+          <div class="card-header">
+            <div>
+              <span class="eyebrow">STEP 1 · PICK CONSTRUCTOR</span>
+              <h2>🏆 Team Odds &amp; Wager</h2>
+            </div>
+            <span class="vip-indicator" id="multiplierModeBadge">Standard Odds</span>
+          </div>
+
+          <div class="teams-grid" id="teamsGrid">
+            <button type="button" class="team-card selected" data-team="0" onclick="selectTeam(0)">
+              <div class="team-top">
+                <span class="team-badge rb">RED BULL</span>
+                <span class="odds-pill" id="mult-0">2x</span>
+              </div>
+              <div class="team-name">Red Bull Racing</div>
+              <div class="team-prob">Win Chance: <strong>40%</strong></div>
+            </button>
+
+            <button type="button" class="team-card" data-team="1" onclick="selectTeam(1)">
+              <div class="team-top">
+                <span class="team-badge fer">FERRARI</span>
+                <span class="odds-pill" id="mult-1">3x</span>
+              </div>
+              <div class="team-name">Scuderia Ferrari</div>
+              <div class="team-prob">Win Chance: <strong>30%</strong></div>
+            </button>
+
+            <button type="button" class="team-card" data-team="2" onclick="selectTeam(2)">
+              <div class="team-top">
+                <span class="team-badge mcl">MCLAREN</span>
+                <span class="odds-pill" id="mult-2">4x</span>
+              </div>
+              <div class="team-name">McLaren F1 Team</div>
+              <div class="team-prob">Win Chance: <strong>20%</strong></div>
+            </button>
+
+            <button type="button" class="team-card" data-team="3" onclick="selectTeam(3)">
+              <div class="team-top">
+                <span class="team-badge mer">MERCEDES</span>
+                <span class="odds-pill" id="mult-3">8x</span>
+              </div>
+              <div class="team-name">Mercedes-AMG</div>
+              <div class="team-prob">Win Chance: <strong>10%</strong></div>
+            </button>
+          </div>
+
+          <div class="wager-panel">
+            <div class="wager-header">
+              <label for="betAmount">Wager (10–1,000 APEX)</label>
+              <span class="potential-win">Payout: <strong id="potentialWin">200 APEX</strong></span>
+            </div>
+
+            <div class="quick-bets">
+              <button type="button" class="chip" onclick="setBet(25)">25</button>
+              <button type="button" class="chip" onclick="setBet(50)">50</button>
+              <button type="button" class="chip" onclick="setBet(100)">100</button>
+              <button type="button" class="chip" onclick="setBet(250)">250</button>
+            </div>
+
+            <div class="wager-input-row">
+              <input type="number" id="betAmount" value="100" min="10" max="1000" oninput="updatePotentialWin()" />
+              <button id="raceBtn" class="btn btn-race" onclick="startGrandPrix()">
+                🏁 START GRAND PRIX
+              </button>
+            </div>
+            <p id="txLinkBox" class="tx-link-box"></p>
+          </div>
+        </section>
+
+        <!-- PANEL 2: DRIVER TELEMETRY & VIP PERKS -->
+        <section class="card compact-card">
+          <div class="card-header">
+            <div>
+              <span class="eyebrow">DRIVER TELEMETRY</span>
+              <h2>🪪 Paddock Profile &amp; Perks</h2>
+            </div>
+            <span class="vip-status-tag" id="vipBadge">STANDARD PASS</span>
+          </div>
+
+          <p class="wallet-address-line">Wallet: <code id="walletAddress">Not connected</code></p>
+
+          <div class="stats-trio">
+            <div class="stat-box">
+              <span>Races Played</span>
+              <strong id="statPlayed">0</strong>
+            </div>
+            <div class="stat-box">
+              <span>Races Won</span>
+              <strong id="statWon">0</strong>
+            </div>
+            <div class="stat-box">
+              <span>Total Won</span>
+              <strong id="statApexWon">0</strong>
+            </div>
+          </div>
+
+          <div class="perks-actions">
+            <div class="perk-item">
+              <div>
+                <strong>👑 VIP Paddock Pass (250 APEX)</strong>
+                <p>Adds <strong>+1x</strong> permanently to all winning multipliers.</p>
+              </div>
+              <button id="vipBtn" class="btn btn-gold" onclick="buyVipPass()">
+                Upgrade VIP
+              </button>
+            </div>
+
+            <div class="perk-item">
+              <div>
+                <strong>🎁 3-Race Loyalty Bonus (150 APEX)</strong>
+                <p id="streakDesc">Complete 3 races to unlock 150 APEX.</p>
+              </div>
+              <button id="streakBtn" class="btn btn-secondary" onclick="claimStreakBonus()" disabled>
+                Claim 150 APEX
+              </button>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- BOTTOM WIDESCREEN ROW: LIVE RACE LEDGER + PEER-TO-PEER TRANSFER & CONTRACTS -->
+    <div class="bottom-widescreen-grid">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <span class="eyebrow">IMMUTABLE SEPOLIA LEDGER</span>
+            <h2>📜 Live Grand Prix Race Log</h2>
+          </div>
+          <button class="btn btn-small" onclick="refreshAll()">🔄 Refresh On-Chain Data</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="race-table">
+            <thead>
+              <tr>
+                <th>Race #</th>
+                <th>Driver</th>
+                <th>Picked Team</th>
+                <th>Race Winner</th>
+                <th>Wager</th>
+                <th>Payout</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="raceHistoryBody">
+              <tr>
+                <td colspan="7" class="empty-row">Connect your MetaMask wallet to load on-chain Grand Prix races.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="bottom-right-col">
+        <!-- ERC-20 TRANSFER -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <span class="eyebrow">ERC-20 TRANSFER</span>
+              <h2>💸 Send APEX Tokens</h2>
+            </div>
+          </div>
+          <div class="transfer-form">
+            <input type="text" id="transferTo" placeholder="Recipient 0x... wallet address" />
+            <div class="transfer-row">
+              <input type="number" id="transferAmount" placeholder="Amount (APEX)" min="1" />
+              <button id="transferBtn" class="btn btn-secondary" onclick="transferApex()">
+                Send APEX
+              </button>
+            </div>
+            <p id="transferStatus" class="tx-link-box"></p>
+          </div>
+        </section>
+
+        <!-- VERIFIED CONTRACTS -->
+        <section class="card info-card">
+          <h3>🔗 Verified Sepolia Smart Contracts</h3>
+          <div class="contract-links">
+            <div>
+              <strong>ApexToken:</strong>
+              <a id="tokenExplorerLink" href="#" target="_blank" rel="noopener"><code>0xe03aa2...98FBB5</code></a>
+            </div>
+            <div>
+              <strong>ApexGrandPrix:</strong>
+              <a id="gameExplorerLink" href="#" target="_blank" rel="noopener"><code>0x683466...A229d6</code></a>
+            </div>
+          </div>
+          <p class="disclaimer">
+            Built by <strong>Safiullah Shakeel (24I-5517)</strong> &amp; <strong>Sarmad Abdullah (24I-5658)</strong> · MG3012 Blockchain Technology for Business. Need Sepolia ETH? <a href="https://cloud.google.com/application/web3/faucet/ethereum/sepolia" target="_blank" rel="noopener">Google Sepolia Faucet</a>.
+          </p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
