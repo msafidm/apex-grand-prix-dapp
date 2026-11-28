@@ -129,7 +129,7 @@ MetaMask connected to Sepolia Testnet showing live `APEX` balance, `50,000 APEX`
 ### 3. Fan Faucet Mint (`claimFaucet`)
 Minting `500 APEX` directly to the player's wallet via the on-chain faucet button (`0.00 APEX` → `500.00 APEX`).
 
-![Faucet Claim 500 APEX](screenshots/3_faucet_claim.jpg)
+![Faucet Claim 500 APEX](screenshots/3_faucet_claim.png)
 
 ---
 
